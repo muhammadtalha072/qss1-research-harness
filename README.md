@@ -146,7 +146,6 @@ requires rebuilding that cache for the full universe.
 
 ## Status
 
-Research only. Backtested. Never traded live. No strategy is currently
-deployed. Nothing here is financial advice.
+Research only. Backtested. Nothing here is financial advice.
 
 MIT licensed.
