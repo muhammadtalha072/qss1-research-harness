@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frozen-archive-integrity:
+    name: frozen v3.2.0 archive integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify signed manifest against archive
+        run: |
+          cd frozen/v3_2_0
+          sha256sum -c ../../FROZEN_MANIFEST.sha256
+
+      - name: Report manifest coverage
+        run: |
+          echo "manifest covers:  $(wc -l < FROZEN_MANIFEST.sha256) files"
+          echo "archive contains: $(ls -1 frozen/v3_2_0 | wc -l) files"
+
+  suites:
+    name: test suites (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install --quiet pandas pyarrow numpy requests pytest
+
+      - name: Run all suites
+        run: |
+          cd modules
+          fail=0
+          for f in test_*.py; do
+            echo "::group::$f"
+            python "$f" || fail=1
+            echo "::endgroup::"
+          done
+          exit $fail
